@@ -7,6 +7,7 @@ import '../widgets/top_control_bar.dart';
 import 'canvas/design_canvas.dart';
 import 'inspector/issues_drawer_panel.dart';
 import 'inspector/node_inspector_panel.dart';
+import 'patch_table/patch_and_ip_table_view.dart';
 import 'sandbox_view_model.dart';
 
 /// Main 5-tier desktop screen for the Network Topology & Protocol Sandbox.
@@ -99,7 +100,10 @@ class _SandboxScreenState extends State<SandboxScreen> {
     // Watch themeRevision so theme toggles rebuild this tree in place without
     // recreating _SandboxScreenState or re-opening the startup advisory popup,
     // while avoiding full-tree rebuilds on 60Hz node drag updates.
-    context.select<SandboxViewModel, int>((vm) => vm.themeRevision);
+    final (_, viewMode) =
+        context.select<SandboxViewModel, (int, WorkspaceViewMode)>(
+      (vm) => (vm.themeRevision, vm.workspaceViewMode),
+    );
 
     return Focus(
       focusNode: _shortcutFocusNode,
@@ -110,13 +114,15 @@ class _SandboxScreenState extends State<SandboxScreen> {
           children: [
             const TopControlBar(),
             Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Expanded(child: DesignCanvas()),
-                  const NodeInspectorPanel(),
-                ],
-              ),
+              child: viewMode == WorkspaceViewMode.patchTable
+                  ? const PatchAndIpTableView()
+                  : const Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: DesignCanvas()),
+                        NodeInspectorPanel(),
+                      ],
+                    ),
             ),
             const IssuesDrawerPanel(),
           ],

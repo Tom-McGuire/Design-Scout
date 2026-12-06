@@ -1,18 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_design/data/services/device_templates.dart';
-import 'package:net_design/domain/engine/cli_config_generator.dart';
-import 'package:net_design/domain/engine/multicast_flow_tracer.dart';
-import 'package:net_design/domain/engine/multicast_stream_resolver.dart';
-import 'package:net_design/domain/engine/topology_validator.dart';
-import 'package:net_design/domain/models/endpoint_node_instance.dart';
-import 'package:net_design/domain/models/endpoint_template.dart';
-import 'package:net_design/domain/models/enums.dart';
-import 'package:net_design/domain/models/network_link_edge.dart';
-import 'package:net_design/domain/models/switch_node_instance.dart';
-import 'package:net_design/domain/models/switch_port_config.dart';
-import 'package:net_design/domain/models/switch_template.dart';
-import 'package:net_design/domain/models/topology_project.dart';
-import 'package:net_design/ui/features/sandbox_view_model.dart';
+import 'package:design_scout/data/services/device_templates.dart';
+import 'package:design_scout/domain/engine/cli_config_generator.dart';
+import 'package:design_scout/domain/engine/multicast_flow_tracer.dart';
+import 'package:design_scout/domain/engine/multicast_stream_resolver.dart';
+import 'package:design_scout/domain/engine/topology_validator.dart';
+import 'package:design_scout/domain/models/endpoint_node_instance.dart';
+import 'package:design_scout/domain/models/endpoint_template.dart';
+import 'package:design_scout/domain/models/enums.dart';
+import 'package:design_scout/domain/models/network_link_edge.dart';
+import 'package:design_scout/domain/models/switch_node_instance.dart';
+import 'package:design_scout/domain/models/switch_port_config.dart';
+import 'package:design_scout/domain/models/switch_template.dart';
+import 'package:design_scout/domain/models/topology_project.dart';
+import 'package:design_scout/ui/features/sandbox_view_model.dart';
 
 void main() {
   group('Physical Port Media & Multi-Port Endpoints', () {

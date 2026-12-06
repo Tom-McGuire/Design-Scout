@@ -4,7 +4,7 @@ import 'dart:io';
 import '../../domain/engine/topology_validator.dart';
 import '../../domain/models/topology_project.dart';
 
-/// Saves/loads `.netdesign` JSON projects and formats validation reports.
+/// Saves/loads `.designscout` / `.netdesign` JSON projects and formats validation reports.
 class ProjectStorageService {
   const ProjectStorageService();
 
@@ -16,7 +16,7 @@ class ProjectStorageService {
   TopologyProject deserializeProject(String rawJson) {
     final decoded = jsonDecode(rawJson);
     if (decoded is! Map) {
-      throw const FormatException('Invalid .netdesign project JSON.');
+      throw const FormatException('Invalid .designscout / .netdesign project JSON.');
     }
     return TopologyProject.fromJson(Map<String, dynamic>.from(decoded));
   }

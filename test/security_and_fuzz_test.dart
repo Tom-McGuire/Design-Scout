@@ -2,13 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_design/data/services/library_storage_service.dart';
-import 'package:net_design/data/services/project_storage_service.dart';
-import 'package:net_design/domain/engine/topology_validator.dart';
-import 'package:net_design/domain/models/enums.dart';
-import 'package:net_design/domain/models/switch_node_instance.dart';
-import 'package:net_design/domain/models/switch_port_config.dart';
-import 'package:net_design/domain/models/topology_project.dart';
+import 'package:design_scout/data/services/library_storage_service.dart';
+import 'package:design_scout/data/services/project_storage_service.dart';
+import 'package:design_scout/domain/engine/topology_validator.dart';
+import 'package:design_scout/domain/models/enums.dart';
+import 'package:design_scout/domain/models/switch_node_instance.dart';
+import 'package:design_scout/domain/models/switch_port_config.dart';
+import 'package:design_scout/domain/models/topology_project.dart';
 
 void main() {
   const projectStorage = ProjectStorageService();
@@ -138,7 +138,7 @@ void main() {
         '{"unexpected": [1, 2, 3',
       ];
 
-      final tempDir = await Directory.systemTemp.createTemp('net_design_fuzz_');
+      final tempDir = await Directory.systemTemp.createTemp('design_scout_fuzz_');
       addTearDown(() async {
         if (tempDir.existsSync()) {
           await tempDir.delete(recursive: true);

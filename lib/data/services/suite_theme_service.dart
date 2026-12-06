@@ -5,7 +5,7 @@ import 'package:network_suite_shared/network_suite_shared.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 /// Synchronizes Dark/Light theme mode via the Network Suite `suite_settings`
-/// SQLite table (`shared_devices.db`) so Net Design responds live to theme
+/// SQLite table (`shared_devices.db`) so Design Scout responds live to theme
 /// toggles from `Net-App-Launcher` and can also toggle theme locally.
 class SuiteThemeService {
   SuiteThemeService({this.customDbPath});

@@ -1,8 +1,8 @@
-name: net_design
-description: "Vendor-Neutral Network Topology & VLAN/STP Design Sandbox desktop application."
+name: design_scout
+description: "Design Scout — Vendor-Neutral Network Topology, VLAN/STP & Patch Plan Sandbox desktop application."
 publish_to: 'none'
 
-version: 0.6.0-beta+1
+version: 0.6.1-beta+1
 
 environment:
   sdk: ^3.13.0
@@ -15,7 +15,7 @@ dependencies:
   network_suite_shared:
     git:
       url: https://github.com/Tom-McGuire/network-suite-shared.git
-      ref: main
+      ref: v1.1.0
 
   provider: ^6.1.5+1
   sqlite3: ^3.7.1

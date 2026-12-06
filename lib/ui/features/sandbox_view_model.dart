@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:network_suite_shared/network_suite_shared.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../data/services/device_templates.dart';
@@ -10,6 +11,7 @@ import '../../data/services/suite_theme_service.dart';
 import '../../domain/engine/cli_config_generator.dart';
 import '../../domain/engine/multicast_flow_tracer.dart';
 import '../../domain/engine/multicast_stream_resolver.dart';
+import '../../domain/engine/patch_plan_builder.dart';
 import '../../domain/engine/topology_validator.dart';
 import '../../domain/models/endpoint_node_instance.dart';
 import '../../domain/models/endpoint_template.dart';
@@ -20,6 +22,14 @@ import '../../domain/models/switch_port_config.dart';
 import '../../domain/models/switch_template.dart';
 import '../../domain/models/topology_project.dart';
 import '../../domain/models/validation_issue.dart';
+
+enum WorkspaceViewMode {
+  canvas('Canvas View'),
+  patchTable('Patch & IP Table');
+
+  const WorkspaceViewMode(this.label);
+  final String label;
+}
 
 typedef AdvertisedTxStreamChip = ({
   String sourceLabel,
@@ -1512,4 +1522,202 @@ class SandboxViewModel extends ChangeNotifier {
   /// Generates vendor-neutral CLI reference summary for the selected switch.
   String generateCliConfigPreview(SwitchNodeInstance sw) =>
       CliConfigGenerator.generate(sw);
+
+  // --- Patch & IP Plan Table Mode & Two-Way Mutations ---
+
+  WorkspaceViewMode _workspaceViewMode = WorkspaceViewMode.canvas;
+  WorkspaceViewMode get workspaceViewMode => _workspaceViewMode;
+
+  void setWorkspaceViewMode(WorkspaceViewMode mode) {
+    if (_workspaceViewMode == mode) return;
+    _workspaceViewMode = mode;
+    _notifyPanelChanged();
+  }
+
+  void focusSwitchPortOnCanvas(String switchId, int portNumber) {
+    _workspaceViewMode = WorkspaceViewMode.canvas;
+    for (final sw in _project.switches) {
+      if (sw.id == switchId) {
+        selectSwitch(sw.id, portNumber: portNumber);
+        _canvasCenterRequest = Offset(sw.dx + 140, sw.dy + 90);
+        _notifyPanelChanged();
+        return;
+      }
+    }
+    _notifyPanelChanged();
+  }
+
+  void updateDeviceIpFromTable({
+    required String nodeId,
+    required bool isSwitch,
+    required String ipAddress,
+  }) {
+    final trimmed = ipAddress.trim();
+    if (isSwitch) {
+      final idx = _project.switches.indexWhere((s) => s.id == nodeId);
+      if (idx < 0) return;
+      final sw = _project.switches[idx];
+      if ((sw.managementIp ?? '') == trimmed) return;
+      recordUndoSnapshot();
+      _project.switches[idx] = sw.copyWith(
+        managementIp: trimmed.isEmpty ? null : trimmed,
+        clearManagementIp: trimmed.isEmpty,
+      );
+    } else {
+      final idx = _project.endpoints.indexWhere((e) => e.id == nodeId);
+      if (idx < 0) return;
+      final ep = _project.endpoints[idx];
+      if ((ep.ipAddress ?? '') == trimmed) return;
+      recordUndoSnapshot();
+      _project.endpoints[idx] = ep.copyWith(
+        ipAddress: trimmed.isEmpty ? null : trimmed,
+        clearIpAddress: trimmed.isEmpty,
+      );
+    }
+    _templateSyncRevision++;
+    _revalidate();
+    _notifyPanelChanged();
+  }
+
+  bool updateDeviceMacFromTable({
+    required String nodeId,
+    required bool isSwitch,
+    required String macAddress,
+  }) {
+    final normalized = SwitchNodeInstance.normalizeMac(macAddress);
+    if (normalized == null) return false;
+    if (isSwitch) {
+      final idx = _project.switches.indexWhere((s) => s.id == nodeId);
+      if (idx < 0) return false;
+      final sw = _project.switches[idx];
+      if (sw.macAddress == normalized) return true;
+      recordUndoSnapshot();
+      _project.switches[idx] = sw.copyWith(macAddress: normalized);
+    } else {
+      final idx = _project.endpoints.indexWhere((e) => e.id == nodeId);
+      if (idx < 0) return false;
+      final ep = _project.endpoints[idx];
+      if (ep.macAddress == normalized) return true;
+      recordUndoSnapshot();
+      _project.endpoints[idx] = ep.copyWith(macAddress: normalized);
+    }
+    _templateSyncRevision++;
+    _revalidate();
+    _notifyPanelChanged();
+    return true;
+  }
+
+  void updatePortLabelFromTable({
+    required String switchId,
+    required int portNumber,
+    required String customLabel,
+  }) {
+    final swIdx = _project.switches.indexWhere((s) => s.id == switchId);
+    if (swIdx < 0) return;
+    final sw = _project.switches[swIdx];
+    final port = sw.portByNumber(portNumber);
+    if (port == null) return;
+    final trimmed = customLabel.trim();
+    if ((port.customLabel ?? '') == trimmed) return;
+    recordUndoSnapshot();
+    updatePort(
+      switchId,
+      port.copyWith(
+        customLabel: trimmed.isEmpty ? null : trimmed,
+        clearCustomLabel: trimmed.isEmpty,
+      ),
+    );
+  }
+
+  int autoAssignIpsForVlan({
+    required int vlanId,
+    required String baseIpSpec,
+  }) {
+    final assignments = PatchPlanBuilder.computeAutoAssignedIps(
+      project: _project,
+      vlanId: vlanId,
+      baseIpSpec: baseIpSpec,
+    );
+    if (assignments.isEmpty) return 0;
+    recordUndoSnapshot();
+    for (var i = 0; i < _project.endpoints.length; i++) {
+      final ep = _project.endpoints[i];
+      final assignedIp = assignments[ep.id];
+      if (assignedIp != null) {
+        _project.endpoints[i] = ep.copyWith(ipAddress: assignedIp);
+      }
+    }
+    _templateSyncRevision++;
+    _revalidate();
+    _lastStatusMessage =
+        'Auto-assigned ${assignments.length} IP${assignments.length == 1 ? '' : 's'} on VLAN $vlanId.';
+    _notifyPanelChanged();
+    return assignments.length;
+  }
+
+  int syncDevicesFromSharedDatabase() {
+    if (!SharedDeviceDatabase.instance.isInitialized) return 0;
+    final sharedDevices = SharedDeviceDatabase.instance.getAllDevices();
+    if (sharedDevices.isEmpty) return 0;
+
+    final byMac = <String, SharedDevice>{};
+    for (final dev in sharedDevices) {
+      final mac = SwitchNodeInstance.normalizeMac(dev.macAddress);
+      if (mac != null) byMac[mac] = dev;
+    }
+
+    var updatedCount = 0;
+    var snapshotTaken = false;
+    void ensureSnapshot() {
+      if (!snapshotTaken) {
+        recordUndoSnapshot();
+        snapshotTaken = true;
+      }
+    }
+
+    for (var i = 0; i < _project.switches.length; i++) {
+      final sw = _project.switches[i];
+      final normMac = SwitchNodeInstance.normalizeMac(sw.macAddress);
+      final match = normMac != null ? byMac[normMac] : null;
+      if (match == null) continue;
+      final nextLabel =
+          match.name.trim().isNotEmpty ? match.name.trim() : sw.userLabel;
+      final nextMac =
+          SwitchNodeInstance.normalizeMac(match.macAddress) ?? sw.macAddress;
+      if (nextLabel != sw.userLabel || nextMac != sw.macAddress) {
+        ensureSnapshot();
+        _project.switches[i] =
+            sw.copyWith(userLabel: nextLabel, macAddress: nextMac);
+        updatedCount++;
+      }
+    }
+
+    for (var i = 0; i < _project.endpoints.length; i++) {
+      final ep = _project.endpoints[i];
+      final normMac = ep.macAddress != null
+          ? SwitchNodeInstance.normalizeMac(ep.macAddress!)
+          : null;
+      final match = normMac != null ? byMac[normMac] : null;
+      if (match == null) continue;
+      final nextLabel =
+          match.name.trim().isNotEmpty ? match.name.trim() : ep.userLabel;
+      final nextMac =
+          SwitchNodeInstance.normalizeMac(match.macAddress) ?? ep.macAddress;
+      if (nextLabel != ep.userLabel || nextMac != ep.macAddress) {
+        ensureSnapshot();
+        _project.endpoints[i] =
+            ep.copyWith(userLabel: nextLabel, macAddress: nextMac);
+        updatedCount++;
+      }
+    }
+
+    if (updatedCount > 0) {
+      _templateSyncRevision++;
+      _revalidate();
+      _lastStatusMessage =
+          'Synced $updatedCount device${updatedCount == 1 ? '' : 's'} with Shared Device Database.';
+      _notifyPanelChanged();
+    }
+    return updatedCount;
+  }
 }

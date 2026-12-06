@@ -23,11 +23,11 @@ void main() async {
   final initialMode = await themeService.initAndReadTheme();
   AppTheme.isDark = initialMode != 'light';
 
-  runApp(NetDesignApp(themeService: themeService));
+  runApp(DesignScoutApp(themeService: themeService));
 }
 
-class NetDesignApp extends StatefulWidget {
-  const NetDesignApp({
+class DesignScoutApp extends StatefulWidget {
+  const DesignScoutApp({
     super.key,
     this.themeService,
     this.showStartupAdvisory = true,
@@ -37,10 +37,10 @@ class NetDesignApp extends StatefulWidget {
   final bool showStartupAdvisory;
 
   @override
-  State<NetDesignApp> createState() => _NetDesignAppState();
+  State<DesignScoutApp> createState() => _DesignScoutAppState();
 }
 
-class _NetDesignAppState extends State<NetDesignApp>
+class _DesignScoutAppState extends State<DesignScoutApp>
     with WidgetsBindingObserver {
   late final SuiteThemeService _themeService;
   late final SandboxViewModel _viewModel;
@@ -91,7 +91,7 @@ class _NetDesignAppState extends State<NetDesignApp>
     return ChangeNotifierProvider<SandboxViewModel>.value(
       value: _viewModel,
       child: MaterialApp(
-        title: 'Net Design - Network Topology & Protocol Sandbox',
+        title: 'Design Scout - Network Topology & Protocol Sandbox',
         debugShowCheckedModeBanner: false,
         themeMode: AppTheme.isDark ? ThemeMode.dark : ThemeMode.light,
         theme: AppTheme.lightTheme(),

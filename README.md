@@ -1,4 +1,4 @@
-# Net Design — Network Topology & Protocol Sandbox
+# Design Scout — Network Topology & Protocol Sandbox
 
 An interactive, offline-first **Layer 2 / Layer 3 Network Topology & Protocol Sandbox** desktop application for **Windows, macOS, and Linux**, built for designing, simulating, and troubleshooting live-production and AV networks (**sACN**, **Art-Net**, **Dante / AES67**, **NDI**, and control networks) before deploying hardware on site.
 
@@ -6,7 +6,7 @@ An interactive, offline-first **Layer 2 / Layer 3 Network Topology & Protocol Sa
 
 ---
 
-## ✨ What Net Design Does
+## ✨ What Design Scout Does
 
 ### Interactive Design Canvas
 - **Visual Topology Workspace:** Place managed/unmanaged switches and endpoints on a pannable, zoomable canvas (`45%`–`200%`). New devices automatically appear in the center of whichever part of the canvas you are currently viewing.
@@ -35,7 +35,7 @@ An interactive, offline-first **Layer 2 / Layer 3 Network Topology & Protocol Sa
 ### Device Library, Scenarios & Exports
 - **Customizable Device Library:** Create, edit, import, and export Switch and Endpoint templates (JSON), with opt-in **Update Plan** syncing so template edits never overwrite placed devices without your consent.
 - **Built-In Scenarios:** Load reference and fault-finding demos (`Healthy Reference Ring`, `Arbitrary Root & VLAN Blackhole`, `Unmanaged Loop & 100M Flood`) to explore common live-event failure modes.
-- **Diagnostics & Exports:** Click any issue in the bottom **Issues Drawer** to center the canvas on the offending device or cable, inspect the **CLI Config Preview**, save/open `.netdesign` project files, or copy a Markdown validation report.
+- **Diagnostics & Exports:** Click any issue in the bottom **Issues Drawer** to center the canvas on the offending device or cable, inspect the **CLI Config Preview**, save/open `.designscout` / `.netdesign` project files, or copy a Markdown validation report.
 
 ---
 
@@ -53,7 +53,7 @@ An interactive, offline-first **Layer 2 / Layer 3 Network Topology & Protocol Sa
 
 ## ⚠️ Engineering Advisory
 
-Net Design models logical Layer 2 / Layer 3 behaviour (STP, VLANs, IGMP, link speeds, multicast paths, and PoE budgets) to help catch configuration errors early. Real-world installations can involve vendor-specific firmware quirks, optical transceiver compatibility, and physical cabling factors that may require on-site verification and adjustment.
+Design Scout models logical Layer 2 / Layer 3 behaviour (STP, VLANs, IGMP, link speeds, multicast paths, and PoE budgets) to help catch configuration errors early. Real-world installations can involve vendor-specific firmware quirks, optical transceiver compatibility, and physical cabling factors that may require on-site verification and adjustment.
 
 ---
 
@@ -79,7 +79,7 @@ Prebuilt binaries for **Windows**, **macOS**, and **Linux** are built via GitHub
 ## 🏗️ Architecture & Directory Layout
 
 ```text
-net-design/
+design-scout/
 ├── USER_MANUAL.pdf                  # Illustrated desktop user manual
 ├── SPECIFICATION.md                 # Primary application specification & engine checklist
 ├── FEATURE_SPECS_MEDIA_AND_STREAMS.md

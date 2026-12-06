@@ -4,25 +4,25 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:net_design/data/services/device_templates.dart';
-import 'package:net_design/data/services/project_storage_service.dart';
-import 'package:net_design/data/services/suite_theme_service.dart';
-import 'package:net_design/domain/engine/topology_validator.dart';
-import 'package:net_design/domain/models/endpoint_node_instance.dart';
-import 'package:net_design/domain/models/endpoint_template.dart';
-import 'package:net_design/domain/models/enums.dart';
-import 'package:net_design/domain/models/network_link_edge.dart';
-import 'package:net_design/domain/models/switch_port_config.dart';
-import 'package:net_design/main.dart';
-import 'package:net_design/ui/features/canvas/endpoint_node_widget.dart';
-import 'package:net_design/ui/features/canvas/link_edge_painter.dart';
-import 'package:net_design/ui/features/canvas/switch_node_widget.dart';
-import 'package:net_design/ui/features/inspector/issues_drawer_panel.dart';
-import 'package:net_design/ui/features/inspector/link_inspector_view.dart';
-import 'package:net_design/ui/features/inspector/node_inspector_panel.dart';
-import 'package:net_design/ui/features/sandbox_view_model.dart';
-import 'package:net_design/ui/theme/app_theme.dart';
-import 'package:net_design/ui/widgets/top_control_bar.dart';
+import 'package:design_scout/data/services/device_templates.dart';
+import 'package:design_scout/data/services/project_storage_service.dart';
+import 'package:design_scout/data/services/suite_theme_service.dart';
+import 'package:design_scout/domain/engine/topology_validator.dart';
+import 'package:design_scout/domain/models/endpoint_node_instance.dart';
+import 'package:design_scout/domain/models/endpoint_template.dart';
+import 'package:design_scout/domain/models/enums.dart';
+import 'package:design_scout/domain/models/network_link_edge.dart';
+import 'package:design_scout/domain/models/switch_port_config.dart';
+import 'package:design_scout/main.dart';
+import 'package:design_scout/ui/features/canvas/endpoint_node_widget.dart';
+import 'package:design_scout/ui/features/canvas/link_edge_painter.dart';
+import 'package:design_scout/ui/features/canvas/switch_node_widget.dart';
+import 'package:design_scout/ui/features/inspector/issues_drawer_panel.dart';
+import 'package:design_scout/ui/features/inspector/link_inspector_view.dart';
+import 'package:design_scout/ui/features/inspector/node_inspector_panel.dart';
+import 'package:design_scout/ui/features/sandbox_view_model.dart';
+import 'package:design_scout/ui/theme/app_theme.dart';
+import 'package:design_scout/ui/widgets/top_control_bar.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -41,7 +41,7 @@ void main() {
       addTearDown(themeService.dispose);
 
       await tester.pumpWidget(
-        NetDesignApp(
+        DesignScoutApp(
           themeService: themeService,
           showStartupAdvisory: true,
         ),
@@ -58,7 +58,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Simulation & Engineering Advisory'), findsNothing);
-      expect(find.text('NET DESIGN'), findsOneWidget);
+      expect(find.text('DESIGN SCOUT'), findsOneWidget);
       expect(find.text('Randomise MACs'), findsOneWidget);
       expect(find.text('Highlight VLAN:'), findsOneWidget);
       expect(find.text('Device Library'), findsOneWidget);
@@ -257,7 +257,7 @@ void main() {
       addTearDown(themeService.dispose);
 
       await tester.pumpWidget(
-        NetDesignApp(
+        DesignScoutApp(
           themeService: themeService,
           showStartupAdvisory: false,
         ),
@@ -340,7 +340,7 @@ void main() {
       addTearDown(themeService.dispose);
 
       await tester.pumpWidget(
-        NetDesignApp(
+        DesignScoutApp(
           themeService: themeService,
           showStartupAdvisory: false,
         ),
@@ -486,7 +486,7 @@ void main() {
       addTearDown(themeService.dispose);
 
       await tester.pumpWidget(
-        NetDesignApp(
+        DesignScoutApp(
           themeService: themeService,
           showStartupAdvisory: false,
         ),

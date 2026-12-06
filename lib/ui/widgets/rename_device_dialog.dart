@@ -73,7 +73,7 @@ class _RenameDeviceDialogState extends State<RenameDeviceDialog> {
               macAddress: mac,
               name: trimmed,
               vendor: OuiLookup.lookupVendor(mac),
-              sourceApp: 'net_design',
+              sourceApp: 'design_scout',
               createdAt: DateTime.now().toUtc(),
               updatedAt: DateTime.now().toUtc(),
             ),

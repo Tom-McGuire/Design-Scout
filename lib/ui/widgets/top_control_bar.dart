@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/services/patch_plan_exporter.dart';
+import '../../domain/engine/patch_plan_builder.dart';
 import '../features/library/library_drawer.dart';
 import '../features/sandbox_view_model.dart';
 import '../theme/app_theme.dart';
@@ -87,7 +89,7 @@ class TopControlBar extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'NET DESIGN',
+                            'DESIGN SCOUT',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
@@ -391,6 +393,10 @@ class TopControlBar extends StatelessWidget {
                 value: 'copy_report',
                 child: _menuRow(Icons.assignment_outlined, 'Copy Validation Report (MD)'),
               ),
+              PopupMenuItem(
+                value: 'export_patch_html',
+                child: _menuRow(Icons.print_outlined, 'Export Printable Patch Sheet (HTML)'),
+              ),
               const PopupMenuDivider(),
               PopupMenuItem(
                 value: 'user_manual',
@@ -425,7 +431,7 @@ class TopControlBar extends StatelessWidget {
   }
 
   static final Uri _userManualUri = Uri.parse(
-    'https://github.com/Tom-McGuire/Net-Design/blob/main/USER_MANUAL.pdf',
+    'https://github.com/Tom-McGuire/Design-Scout/blob/main/USER_MANUAL.pdf',
   );
 
   Future<void> _openUserManual(BuildContext context) async {
@@ -456,7 +462,7 @@ class TopControlBar extends StatelessWidget {
         try {
           final pickedFiles = await FilePicker.pickFiles(
             type: FileType.custom,
-            allowedExtensions: ['netdesign', 'json'],
+            allowedExtensions: ['designscout', 'netdesign', 'json'],
           );
           if (pickedFiles.isNotEmpty) {
             final path = pickedFiles.single.path;
@@ -479,7 +485,7 @@ class TopControlBar extends StatelessWidget {
           final outputUri = await FilePicker.saveFile(
             dialogTitle: 'Save Topology Project',
             fileName:
-                '${vm.project.name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}.netdesign',
+                '${vm.project.name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}.designscout',
             bytes: bytes,
           );
           if (outputUri != null) {
@@ -499,6 +505,36 @@ class TopControlBar extends StatelessWidget {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('Failed to save project: $e')),
+            );
+          }
+        }
+      case 'export_patch_html':
+        try {
+          final html = PatchPlanExporter.toPrintableHtmlPatchSheet(
+            project: vm.project,
+            ipRows: PatchPlanBuilder.buildIpAllocationRows(vm.project),
+            portRows: PatchPlanBuilder.buildSwitchPortPatchRows(vm.project),
+            cableRows: PatchPlanBuilder.buildCableScheduleRows(vm.project),
+          );
+          final slug = vm.project.name
+              .toLowerCase()
+              .replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+          final saved = await FilePicker.saveFile(
+            dialogTitle: 'Export Printable HTML Patch Sheet',
+            fileName: '${slug}_patch_sheet.html',
+            bytes: Uint8List.fromList(utf8.encode(html)),
+          );
+          if (saved != null && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Exported printable HTML patch sheet.'),
+              ),
+            );
+          }
+        } catch (e) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Failed to export patch sheet: $e')),
             );
           }
         }
@@ -604,8 +640,73 @@ class TopControlBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Highlight VLAN selector
-          Icon(Icons.layers_outlined, size: 15, color: AppTheme.accent),
+          // Workspace View Switcher (Canvas View vs Patch & IP Table)
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: AppTheme.surface,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: AppTheme.border),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final mode in WorkspaceViewMode.values)
+                  InkWell(
+                    onTap: () => vm.setWorkspaceViewMode(mode),
+                    borderRadius: BorderRadius.circular(4),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: vm.workspaceViewMode == mode
+                            ? AppTheme.accent.withValues(alpha: 0.2)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            mode == WorkspaceViewMode.canvas
+                                ? Icons.hub_outlined
+                                : Icons.table_chart_outlined,
+                            size: 13.5,
+                            color: vm.workspaceViewMode == mode
+                                ? AppTheme.accent
+                                : AppTheme.textSecondary,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            mode.label,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: vm.workspaceViewMode == mode
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: vm.workspaceViewMode == mode
+                                  ? AppTheme.accent
+                                  : AppTheme.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(width: 1, height: 24, color: AppTheme.border),
+          const SizedBox(width: 10),
+
+          if (vm.workspaceViewMode == WorkspaceViewMode.patchTable)
+            const Spacer()
+          else ...[
+            // Highlight VLAN selector
+            Icon(Icons.layers_outlined, size: 15, color: AppTheme.accent),
           const SizedBox(width: 6),
           Text(
             'Highlight VLAN:',
@@ -741,6 +842,7 @@ class TopControlBar extends StatelessWidget {
           const SizedBox(width: 10),
           Container(width: 1, height: 24, color: AppTheme.border),
           const SizedBox(width: 10),
+          ],
 
           // Health summary badges
           _HealthBadge(

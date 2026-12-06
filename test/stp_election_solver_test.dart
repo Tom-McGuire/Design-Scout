@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_design/domain/engine/topology_validator.dart';
-import 'package:net_design/domain/models/enums.dart';
-import 'package:net_design/domain/models/network_link_edge.dart';
-import 'package:net_design/domain/models/switch_node_instance.dart';
-import 'package:net_design/domain/models/switch_port_config.dart';
-import 'package:net_design/domain/models/topology_project.dart';
+import 'package:design_scout/domain/engine/topology_validator.dart';
+import 'package:design_scout/domain/models/enums.dart';
+import 'package:design_scout/domain/models/network_link_edge.dart';
+import 'package:design_scout/domain/models/switch_node_instance.dart';
+import 'package:design_scout/domain/models/switch_port_config.dart';
+import 'package:design_scout/domain/models/topology_project.dart';
 
 void main() {
   const validator = TopologyValidator();
