@@ -55,12 +55,20 @@ static void my_application_activate(GApplication* application) {
   gtk_window_set_default_size(window, 1280, 720);
 
   // Set application / window icon for Linux taskbar and window decorations
-  g_autofree gchar* exe_path = g_file_read_link("/proc/self/exe", NULL);
-  if (exe_path != NULL) {
+  g_autofree gchar* exe_path = g_file_read_link("/proc/self/exe", nullptr);
+  if (exe_path != nullptr) {
     g_autofree gchar* exe_dir = g_path_get_dirname(exe_path);
-    g_autofree gchar* icon_path = g_build_filename(exe_dir, "data", "flutter_assets", "assets", "app_icon.png", NULL);
+    g_autofree gchar* icon_path = g_build_filename(
+        exe_dir, "data", "flutter_assets", "assets", "app_icon.png", nullptr);
+    if (!g_file_test(icon_path, G_FILE_TEST_EXISTS)) {
+      g_free(icon_path);
+      icon_path = g_build_filename(
+          exe_dir, "data", "flutter_assets", "assets", "icons", "app_icon.png",
+          nullptr);
+    }
     if (g_file_test(icon_path, G_FILE_TEST_EXISTS)) {
-      gtk_window_set_icon_from_file(window, icon_path, NULL);
+      gtk_window_set_icon_from_file(window, icon_path, nullptr);
+      gtk_window_set_default_icon_from_file(icon_path, nullptr);
     }
   }
 
@@ -151,6 +159,7 @@ MyApplication* my_application_new() {
   // corresponding .desktop file. This ensures better integration by allowing
   // the application to be recognized beyond its binary name.
   g_set_prgname(APPLICATION_ID);
+  g_set_application_name("Design Scout");
 
   return MY_APPLICATION(g_object_new(my_application_get_type(),
                                      "application-id", APPLICATION_ID, "flags",

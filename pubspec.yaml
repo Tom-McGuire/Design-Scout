@@ -2,7 +2,7 @@ name: design_scout
 description: "Design Scout — Vendor-Neutral Network Topology, VLAN/STP & Patch Plan Sandbox desktop application."
 publish_to: 'none'
 
-version: 0.6.1-beta+1
+version: 0.6.2-beta+1
 
 environment:
   sdk: ^3.13.0

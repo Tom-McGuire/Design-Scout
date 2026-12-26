@@ -113,10 +113,14 @@ void main() {
         portRows: portRows,
         cableRows: cableRows,
       );
-      expect(html, contains('Design Scout — Patch &amp; IP Plan'));
-      expect(html, contains('1. IP Allocation Plan'));
-      expect(html, contains('2. Switch Port Patch Sheet'));
-      expect(html, contains('3. Cable Run Schedule'));
+      expect(html, contains('Design Scout — System Diagram &amp; Patch Plan'));
+      expect(html, contains('1. System Topology Diagram'));
+      expect(html, contains('<svg viewBox='));
+      expect(html, contains('STP ROOT'));
+      expect(html, contains('CBL-01'));
+      expect(html, contains('2. IP Allocation Plan'));
+      expect(html, contains('3. Switch Port Patch Sheet'));
+      expect(html, contains('4. Cable Run Schedule'));
     });
   });
 
