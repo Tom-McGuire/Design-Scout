@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:network_suite_shared/network_suite_shared_core.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 import '../../domain/models/endpoint_template.dart';
 import '../../domain/models/switch_template.dart';
@@ -63,7 +63,7 @@ class LibraryStorageService {
 
   Future<File> _resolveLibraryFile() async {
     final dirPath = customDirectoryPath ??
-        (await getApplicationSupportDirectory()).path;
+        SuitePaths.appDataDir('design-scout');
     final dir = Directory(dirPath);
     if (!dir.existsSync()) {
       dir.createSync(recursive: true);

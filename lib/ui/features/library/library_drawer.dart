@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../theme/app_theme.dart';
+import '../../theme/endpoint_category_ui.dart';
 import '../sandbox_view_model.dart';
 import 'edit_endpoint_template_dialog.dart';
 import 'edit_switch_template_dialog.dart';

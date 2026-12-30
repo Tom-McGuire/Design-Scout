@@ -11,6 +11,7 @@ import '../../domain/engine/patch_plan_builder.dart';
 import '../features/library/library_drawer.dart';
 import '../features/sandbox_view_model.dart';
 import '../theme/app_theme.dart';
+import '../theme/endpoint_category_ui.dart';
 import 'simulation_disclaimer_dialog.dart';
 
 /// Tier 1 Top Control Bar, Tier 2 Wiring/Status Banner, and Tier 3 Filter & VLAN Highlighter Bar.

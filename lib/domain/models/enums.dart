@@ -1,5 +1,3 @@
-import 'package:material_ui/material_ui.dart';
-
 /// Physical Ethernet port link speeds.
 enum PortSpeed {
   speed100M('100M', 100, 19),
@@ -82,17 +80,16 @@ enum LinkStreamTraceState {
 
 /// Generic role category for endpoint devices.
 enum EndpointCategory {
-  console('Console', Icons.tune),
-  gatewayNode('Gateway / Node', Icons.settings_input_hdmi),
-  audioDsp('Audio / DSP', Icons.graphic_eq),
-  mediaServer('Media Server', Icons.dns),
-  controlPc('Control / PC', Icons.computer),
-  genericEndpoint('Generic Endpoint', Icons.devices_other);
+  console('Console'),
+  gatewayNode('Gateway / Node'),
+  audioDsp('Audio / DSP'),
+  mediaServer('Media Server'),
+  controlPc('Control / PC'),
+  genericEndpoint('Generic Endpoint');
 
-  const EndpointCategory(this.label, this.icon);
+  const EndpointCategory(this.label);
 
   final String label;
-  final IconData icon;
 
   String toJson() => name;
 

@@ -6,6 +6,7 @@ import '../../../domain/engine/multicast_stream_resolver.dart';
 import '../../../domain/models/endpoint_template.dart';
 import '../../../domain/models/enums.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/endpoint_category_ui.dart';
 
 /// Dialog for creating or editing a vendor-neutral [EndpointTemplate].
 class EditEndpointTemplateDialog extends StatefulWidget {

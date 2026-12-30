@@ -1,41 +1,80 @@
-# Design Scout — Network Topology & Protocol Sandbox
+# Design Scout — Test sACN Multicast VLANs, Simulate STP & Catch Network Faults Before Show
 
-An interactive, offline-first **Layer 2 / Layer 3 Network Topology & Protocol Sandbox** desktop application for **Windows, macOS, and Linux**, built for designing, simulating, and troubleshooting live-production and AV networks (**sACN**, **Art-Net**, **Dante / AES67**, **NDI**, and control networks) before deploying hardware on site.
+**Catch show-stopping Layer 2 and Layer 3 network mistakes before you plug in a single cable.** On live-production, touring, and AV networks, a single misconfigured switch port can trigger silent **sACN / Dante multicast flooding on 100M links**, an **accidental Layer 2 loop** when an unmanaged switch closes a ring without STP, an **asymmetric or pruned trunk VLAN** that blackholes lighting or audio traffic, or **IGMP snooping enabled with no active querier**. **Design Scout** is an offline-first desktop network topology and protocol sandbox for **Windows, macOS, and Linux** that lets you **test sACN multicast VLANs before show**, **simulate STP root bridge election**, and **find pruned trunk VLANs** deterministically on your laptop before deploying hardware on site.
 
-> **User Manual:** View or download the full illustrated guide in [USER_MANUAL.pdf](USER_MANUAL.pdf) (also accessible from the `?` button in the app's top bar).
+> **User Manual:** View or download the full illustrated guide in [`USER_MANUAL.pdf`](USER_MANUAL.pdf) (also accessible from the `?` button in the app's top bar).
+
+![Design Scout canvas showing STP, pruned VLAN, and IGMP diagnostic badges with the Issues Drawer open](docs/images/design-scout-canvas.png)
+
+---
+
+## 📦 Download & Install
+
+- **Recommended — All-in-One Suite Manager:** Download [**Scout Launcher**](https://github.com/Tom-McGuire/Net-App-Launcher) from the [**Scout Launcher Releases page**](https://github.com/Tom-McGuire/Net-App-Launcher/releases) to install, launch, and update Design Scout alongside the rest of the Network Suite.
+- **Standalone Download:** Grab prebuilt binaries for Windows, macOS, and Linux directly from [**Design-Scout Releases**](https://github.com/Tom-McGuire/Design-Scout/releases).
+
+### Runtime Dependencies & OS Security Notes
+- **External Runtime Dependencies:** **None.** Design Scout is 100% offline-first and self-contained — no external drivers, packet-capture libraries, or cloud accounts are required.
+- **Windows (SmartScreen):** Releases are independent open-source builds and are not yet signed with a commercial certificate. If Windows SmartScreen appears, click **More info** → **Run anyway**.
+- **macOS (Gatekeeper):** Right-click `Design Scout.app`, select **Open**, and confirm the prompt (or run `xattr -c "Design Scout.app"` in Terminal).
+
+---
+
+## 🎬 Catching & Fixing Faults in Seconds
+
+Watch Design Scout highlight a **pruned trunk VLAN** in red, repair it with one click (**Fix Trunk VLAN Symmetry**), and trace sACN multicast streams across the ring to visualize `DELIVERED`, `FLOODED`, and `IGMP PRUNED` paths:
+
+![Design Scout 5-second workflow: fixing a pruned trunk VLAN and tracing sACN multicast streams](docs/images/design-scout-trace-stream.gif)
 
 ---
 
 ## ✨ What Design Scout Does
 
-### Interactive Design Canvas
-- **Visual Topology Workspace:** Place managed/unmanaged switches and endpoints on a pannable, zoomable canvas (`45%`–`200%`). New devices automatically appear in the center of whichever part of the canvas you are currently viewing.
-- **Fast Editing:** Right-click any switch, endpoint, or empty canvas area to **Copy**, **Paste**, or **Delete**, with full keyboard shortcuts (`Ctrl+C`, `Ctrl+V`, `Delete`, and 30-step `Ctrl+Z` / `Ctrl+Y` Undo/Redo).
-- **Dark & Light Mode:** Defaults to low-glare Dark Mode for control rooms and FOH desks, with one-click Light Mode switching and live theme sync across the Network Suite.
+### Simulate STP Root Bridge Election & Catch Unprotected Loops
+- **Deterministic Root Bridge Election:** Models IEEE 802.1D (STP) and 802.1w (RSTP) Bridge ID election using STP Priority and editable **Bridge MAC** addresses. Click **Randomise MACs** to test tie-breaking when switches share the default `32768` priority.
+- **Redundant Ring Blocking & Loop Detection:** Automatically places redundant inter-switch links into `BLK (STP)` state, flags excessive hop depth (`> 6` hops), and highlights **Unprotected Layer 2 Loops** (`LOOP!`) whenever an unmanaged or STP-disabled switch closes a cycle.
 
-### Spanning Tree (STP / RSTP) Simulation
-- **Root Bridge Election:** Simulates IEEE 802.1D / 802.1w Bridge ID election using STP Priority and editable **Bridge MAC** addresses. Use **Randomise MACs** to test tie-breaking when switch priorities are equal.
-- **Redundant Ring Blocking & Loop Detection:** Automatically places redundant links into `BLK (STP)` state, flags excessive hop depth (`> 6` hops), and highlights **Unprotected Layer 2 Loops** (`LOOP!`) when unmanaged or STP-disabled switches close a cycle.
+### Find Pruned Trunk VLANs & Validate Port Segmentation
+- **Switch Faceplate Matrix:** Click any switch port to configure **Access** or **Trunk** mode, Native VLAN, Allowed VLANs, link speed, and PoE state.
+- **Visual Canvas Filters:** Filter the topology by **All**, **Trunks** (highlights symmetrically configured trunks), or any custom VLAN displayed with its label (e.g., `Lighting (5)`).
+- **Fault Highlighting & One-Click Fix:** Asymmetric or missing VLANs on inter-switch trunks highlight in red with `VLAN X PRUNED` badges, and the Link Inspector provides a one-click **Fix Trunk VLAN Symmetry** action.
 
-### VLAN Segmentation & Trunk Validation
-- **Switch Faceplate Matrix:** Click any port on a switch to configure **Access** or **Trunk** mode, Native VLAN, Allowed VLANs, port speed, and PoE state.
-- **Visual Filters:** Filter the canvas by **All**, **Trunks** (highlights only symmetrically configured trunks), or any custom VLAN (displayed with its label, e.g. `Lighting (5)`).
-- **Fault Highlighting & Auto-Fix:** Pruned trunk links highlight in red with `VLAN X PRUNED` badges, and the Link Inspector includes a one-click **Fix Trunk VLAN Symmetry** action.
+### Test sACN, Dante & NDI Multicast VLANs Before Show
+- **IGMP Snooping & Querier Solver:** Configure per-VLAN **IGMP Snooping**, **IGMP Querier**, **IGMPv2 / IGMPv3**, and **Drop Unknown Multicast**. Catches snooping-without-querier faults, IGMP version conflicts, Querier/STP-Root splits, and 100M flood risks.
+- **Multicast & sACN Flow Tracing:** Map sACN universe ranges (e.g. `1-16` → `239.255.x.x`) or custom multicast IP groups (e.g. Dante/AES67 `239.69.0.1-2`) with quick-pick RX subscription chips and duplicate TX / orphan RX diagnostics.
+- **Trace Stream Overlay:** Select a whole VLAN (`All VLAN 20 Streams`), a TX/RX bundle, or an individual universe/group in the **Trace Stream** dropdown to visualize `DELIVERED` (green), `FLOODED` (amber), and `IGMP PRUNED` (dashed muted) paths.
 
 ### Physical Port Media, Multi-NIC Endpoints & Resource Budgets
-- **RJ45 Copper vs. SFP / Fibre:** Define copper ports (`100M`, `1G`, `2.5G`, `10G`) and fibre slots (`1G SFP`, `10G SFP+`). Cross-wiring copper to fibre is flagged as `MEDIA MISMATCH`, while speed mismatches show `1G SFP STEP-DOWN` or `100M STEP-DOWN`.
+- **RJ45 Copper vs. SFP / Fibre:** Define copper ports (`100M`, `1G`, `2.5G`, `10G`) and fibre slots (`1G SFP`, `10G SFP+`). Cross-wiring copper to fibre flags `MEDIA MISMATCH`, while speed mismatches surface `1G SFP STEP-DOWN` or `100M STEP-DOWN`.
 - **Multi-NIC Endpoints:** Configure up to 8 network interfaces per endpoint (mixing RJ45 and SFP/Fibre) and bind TX/RX traffic flows to specific NICs.
 - **PoE & Bandwidth Budgets:** Aggregates PoE draw against each switch's PoE watt budget (copper ports only) and estimates link bandwidth utilization across forwarding paths.
 
-### IGMP Snooping, Querier & Multicast Stream Tracing
-- **IGMP Domain Analysis:** Configure per-VLAN **IGMP Snooping**, **IGMP Querier**, **IGMPv2 / IGMPv3**, and **Drop Unknown Multicast**. Detects snooping-without-querier faults, IGMP version conflicts, Querier/STP-Root splits, and 100M flood risks.
-- **Multicast & sACN Flow Tracing:** Map sACN universe ranges (e.g. `1-16` &rarr; `239.255.x.x`) or custom multicast IP groups (e.g. Dante/AES67 `239.69.0.1-2`), with quick-pick RX subscription chips and duplicate TX / orphan RX diagnostics.
-- **Trace Stream View:** Select a whole VLAN (`All VLAN 20 Streams`), a TX/RX bundle, or an individual universe/group in the **Trace Stream** dropdown to visualize `DELIVERED` (green), `FLOODED` (amber), and `IGMP PRUNED` (dashed muted) paths across the network.
+### Interactive Design Canvas, Patch Plans & Printable Diagrams
+- **Visual Topology Workspace:** Pan and zoom (`45%`–`200%`), right-click to Copy/Paste/Delete, and use 30-step Undo/Redo (`Ctrl+Z` / `Ctrl+Y`). Supports Dark Mode (default for FOH/control rooms) and Light Mode with live Network Suite theme sync.
+- **Patch & IP Table + Printable HTML Diagram:** Switch between the **Canvas View** and live-editable **Patch & IP Table** (IP Allocation Plan, Switch Port Patch Sheet, and Cable Run Schedule), or export a single-file printable HTML package combining a vector SVG topology diagram matching your exact canvas layout with cross-referenced `CBL-01`.. cable tables.
+- **Built-In Scenarios & Project Files:** Load built-in demos (`Healthy Reference Ring`, `Arbitrary Root & VLAN Blackhole`, `Unmanaged Loop & 100M Flood`) and save/open `.designscout` project files (legacy `.netdesign` files remain supported for backwards compatibility).
 
-### Device Library, Scenarios & Exports
-- **Customizable Device Library:** Create, edit, import, and export Switch and Endpoint templates (JSON), with opt-in **Update Plan** syncing so template edits never overwrite placed devices without your consent.
-- **Built-In Scenarios:** Load reference and fault-finding demos (`Healthy Reference Ring`, `Arbitrary Root & VLAN Blackhole`, `Unmanaged Loop & 100M Flood`) to explore common live-event failure modes.
-- **Diagnostics & Exports:** Click any issue in the bottom **Issues Drawer** to center the canvas on the offending device or cable, inspect the **CLI Config Preview**, save/open `.designscout` / `.netdesign` project files, or copy a Markdown validation report.
+---
+
+## 🤖 Headless CLI (`design_scout_cli`) & Automation
+
+Design Scout ships with a pure-Dart `design_scout_cli` worker (and loopback `SuiteControlServer` on port `44113`) for CI pipelines, `scout design ...` integration, and automated topology checks:
+
+```bash
+# Run full STP, VLAN, IGMP, multicast, media, and PoE validation
+design_scout_cli validate --project show_rig.designscout
+
+# Run targeted deterministic solvers
+design_scout_cli simulate stp --project show_rig.designscout
+design_scout_cli simulate vlan --project show_rig.designscout --vlan 20
+design_scout_cli simulate multicast --project show_rig.designscout --group 239.255.0.1
+
+# Generate vendor-neutral switch CLI configs
+design_scout_cli generate-config --project show_rig.designscout --out-dir ./configs
+
+# Export IP plan, patch sheet, cable schedule, SVG diagram, printable HTML, or Markdown
+design_scout_cli export-plan --project show_rig.designscout --type html --out patch_sheet.html
+```
 
 ---
 
@@ -59,51 +98,10 @@ Design Scout models logical Layer 2 / Layer 3 behaviour (STP, VLANs, IGMP, link 
 
 ## 📖 Documentation
 
-- **User Manual (PDF):** [USER_MANUAL.pdf](USER_MANUAL.pdf)
-- **Application Specification:** [SPECIFICATION.md](SPECIFICATION.md)
-- **Physical Media & Multicast Stream Spec:** [FEATURE_SPECS_MEDIA_AND_STREAMS.md](FEATURE_SPECS_MEDIA_AND_STREAMS.md)
-- **Suite UI & Design Principles:** [UI_AND_DESIGN_PRINCIPLES.md](UI_AND_DESIGN_PRINCIPLES.md)
-
----
-
-## 🖥️ Supported Desktop Platforms
-
-Prebuilt binaries for **Windows**, **macOS**, and **Linux** are built via GitHub Actions on each release tag:
-
-- **Windows** (`windows/`): Win32 desktop runner (`1280x720` default window).
-- **macOS** (`macos/`): Cocoa desktop runner with user-selected file & network client entitlements.
-- **Linux** (`linux/`): GTK3 desktop runner (`1280x720` default window).
-
----
-
-## 🏗️ Architecture & Directory Layout
-
-```text
-design-scout/
-├── USER_MANUAL.pdf                  # Illustrated desktop user manual
-├── SPECIFICATION.md                 # Primary application specification & engine checklist
-├── FEATURE_SPECS_MEDIA_AND_STREAMS.md
-├── UI_AND_DESIGN_PRINCIPLES.md      # Suite UI & dynamic Dark/Light token guide
-├── lib/
-│   ├── main.dart                    # Desktop entrypoint & suite theme synchronizer
-│   ├── data/
-│   │   └── services/                # Project storage, template library & theme services
-│   ├── domain/
-│   │   ├── engine/                  # Deterministic solvers (STP, VLAN, IGMP, Streams, Budget, CLI)
-│   │   └── models/                  # Switch & Endpoint templates, instances, links, issues
-│   └── ui/
-│       ├── features/
-│       │   ├── canvas/              # Interactive topology canvas, node cards & link painters
-│       │   ├── inspector/           # Switch/Endpoint/Link inspectors, VLAN matrix & issues drawer
-│       │   └── library/             # Switch & Endpoint template library dialogs
-│       ├── theme/
-│       │   └── app_theme.dart       # Dynamic Dark/Light theme tokens
-│       └── widgets/                 # Top control bar, advisory & rename dialogs
-├── linux/                           # Linux desktop runner
-├── macos/                           # macOS desktop runner
-├── windows/                         # Windows desktop runner
-└── test/                            # Solver unit tests, widget tests & fuzz tests
-```
+- **User Manual (PDF):** [`USER_MANUAL.pdf`](USER_MANUAL.pdf)
+- **Application Specification:** [`SPECIFICATION.md`](SPECIFICATION.md)
+- **Physical Media & Multicast Stream Spec:** [`FEATURE_SPECS_MEDIA_AND_STREAMS.md`](FEATURE_SPECS_MEDIA_AND_STREAMS.md)
+- **Suite UI & Design Principles:** [`UI_AND_DESIGN_PRINCIPLES.md`](UI_AND_DESIGN_PRINCIPLES.md)
 
 ---
 
@@ -113,12 +111,13 @@ design-scout/
 # Fetch dependencies
 flutter pub get
 
-# Run static analysis
+# Run static analysis and tests
 flutter analyze
-
-# Execute all tests
 flutter test
 
 # Run the desktop app on your OS (linux, macos, or windows)
 flutter run -d linux
+
+# Build the pure-Dart CLI worker bundle
+dart build cli --target=bin/design_scout_cli.dart -o build/cli_linux
 ```

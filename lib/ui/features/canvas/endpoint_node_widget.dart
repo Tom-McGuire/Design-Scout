@@ -6,6 +6,7 @@ import '../../../domain/models/endpoint_node_instance.dart';
 import '../../../domain/models/endpoint_template.dart';
 import '../../../domain/models/enums.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/endpoint_category_ui.dart';
 import '../../widgets/rename_device_dialog.dart';
 import '../sandbox_view_model.dart';
 import 'node_context_menu.dart';
